@@ -14,15 +14,24 @@ function Accounts() {
     try {
       const res = await getAllUsers();
       // console.log(res);
-      if (res.code === 200) {
+      if (res?.code === 200) {
         const filteredUsers = res.data.accounts.filter(
           (user) => !user.softDeleted,
         );
         setUsers(filteredUsers);
-      } else if (res.code === 403) {
-        navigate("/unauthorized");
+      } else if (res?.code === 403) {
+        navigate("/unauthorized", { replace: true });
       }
     } catch (error) {
+      const status = error?.response?.status;
+      if (status === 401) {
+        navigate("/login", { replace: true });
+        return;
+      }
+      if (status === 403) {
+        navigate("/unauthorized", { replace: true });
+        return;
+      }
       console.error("Error fetching users:", error);
     }
   };

@@ -3,7 +3,7 @@ import { Eye, EyeClosedIcon } from "lucide-react";
 import { MdLogin } from "react-icons/md";
 import handleLogin from "../../api/auth/login";
 import { useNavigate } from "react-router-dom";
-import { setAuthToken } from "../../axios";
+import { setAdminSession } from "../../utils/authSession";
 
 const LoginPage = () => {
   const navigate = useNavigate();
@@ -20,19 +20,9 @@ const LoginPage = () => {
     const res = await handleLogin({ name, password });
     // console.log(res);
 
-    if (res.success) {
-      const token = res.data.token;
-      // console.log(token);
-      // const user = {
-      //   name: username,
-      //   role: res.data.user.role,
-      // };
-      setAuthToken(token);
-      // localStorage.setItem("uedc-user", JSON.stringify(user));
-      sessionStorage.setItem("ko-min-token", token);
-      // if (user.role === "admin") {
+    if (res?.success && res?.data?.token) {
+      setAdminSession(res.data.token, res.data.admin);
       navigate("/");
-      // }
     }
   };
 

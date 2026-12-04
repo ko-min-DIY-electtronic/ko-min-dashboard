@@ -16,7 +16,8 @@ export default function DeleteConfirmationModal({
       try {
         const res = await deleteAccount(user._id);
         // console.log("res", res);
-        if (res.code === 200) {
+        if (res?.code === 200) {
+          setInputValue("");
           onClose();
           refetch();
         }
@@ -29,6 +30,7 @@ export default function DeleteConfirmationModal({
   };
 
   const handleNeverMind = () => {
+    setInputValue("");
     onClose();
     // In a real application, you would typically close the modal here
   };

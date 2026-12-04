@@ -74,7 +74,7 @@ const AddStaffModal = ({ isOpen, onClose, onSubmit }) => {
     };
 
     const res = await createStaff(data);
-    if (res.success) {
+    if (res?.success) {
       handleClose();
       if (onSubmit) {
         onSubmit();

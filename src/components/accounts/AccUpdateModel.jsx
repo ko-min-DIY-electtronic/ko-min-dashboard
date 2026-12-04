@@ -11,7 +11,7 @@ const UpdateModel = ({ isOpen, onClose, isPasswordOpen, onSubmit, user }) => {
 
   useEffect(() => {
     setName(user?.name || "");
-    // setDepartment(user?.role || "");
+    setDepartment(user?.role || "");
   }, [user]);
   // console.log(department);
 
@@ -26,12 +26,14 @@ const UpdateModel = ({ isOpen, onClose, isPasswordOpen, onSubmit, user }) => {
   const updateInfo = async () => {
     // console.log("updateDepartment");
     const data = {
-      role: department,
       name: name,
     };
+    if (department) {
+      data.role = department;
+    }
     const response = await updateDepartment({ id: user?._id, data });
     // console.log(response);
-    if (response.success) {
+    if (response?.success) {
       handleClose();
       onSubmit();
     }
@@ -46,17 +48,18 @@ const UpdateModel = ({ isOpen, onClose, isPasswordOpen, onSubmit, user }) => {
     };
     const response = await updatePassword({ id: user?._id, data });
     // console.log(response);
-    if (response.code === 200) {
+    if (response?.code === 200) {
       handleClose();
+      onSubmit?.();
     }
   };
 
   return (
     <Modal
       isOpen={isOpen}
-      onClose={onClose}
+      onClose={handleClose}
       size="lg"
-      title={"Edit Staff Password"}
+      title={isPasswordOpen ? "Edit Staff Password" : "Edit Staff Details"}
     >
       {isPasswordOpen ? (
         <div className="space-y-6 w-[500px]">

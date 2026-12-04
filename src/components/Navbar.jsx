@@ -23,6 +23,7 @@ import logo from "../assets/uedc.png";
 import { useContext } from "react";
 import { NumberContext } from "../context/NumberContext";
 import io from "socket.io-client";
+import { clearAdminSession, getCurrentAdmin } from "../utils/authSession";
 
 const socket = io.connect(import.meta.env.VITE_APP_WEBSOCKET_API, {
   transports: ["websocket"],
@@ -30,8 +31,9 @@ const socket = io.connect(import.meta.env.VITE_APP_WEBSOCKET_API, {
 });
 
 function Navbar() {
-  const username = JSON.parse(localStorage.getItem("uedc-user"))?.name;
-  const role = JSON.parse(localStorage.getItem("uedc-user"))?.role;
+  const currentAdmin = getCurrentAdmin();
+  const username = currentAdmin?.name || "Admin";
+  const role = currentAdmin?.role || "";
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isDesktopExpanded, setIsDesktopExpanded] = useState(false);
   const { newOrderCount, setNewOrderCount, messageCount, setMessageCount } =
@@ -107,15 +109,16 @@ function Navbar() {
     },
   ];
 
-  // Show all nav items to all users
-  const navItems = allNavItems;
+  // Hide Admin Accounts from non-superAdmin users to match backend C1 guard
+  const navItems = allNavItems.filter(
+    (item) => item.path !== "/accounts" || role === "superAdmin"
+  );
 
   const isActive = (path, secondaryPath) =>
     location.pathname === path || location.pathname.includes(secondaryPath);
 
   const handleLogout = () => {
-    localStorage.removeItem("uedc-user");
-    localStorage.removeItem("uedc-token");
+    clearAdminSession();
     window.location.href = "/login";
   };
 
@@ -245,8 +248,10 @@ function Navbar() {
               <User size={20} className="text-gray-600" />
             </div>
             <div>
-              <p className="text-sm font-medium text-gray-900">Aung</p>
-              <p className="text-xs text-gray-500">Admin</p>
+              <p className="text-sm font-medium text-gray-900">{username}</p>
+              <p className="text-xs text-gray-500 capitalize">
+                {role || "Admin"}
+              </p>
             </div>
           </div>
           <button
@@ -371,10 +376,10 @@ function Navbar() {
               {isDesktopExpanded && (
                 <div className="ml-3">
                   <p className="text-sm font-medium text-gray-900 whitespace-nowrap">
-                    Ko Min
+                    {username}
                   </p>
-                  <p className="text-xs text-gray-500 whitespace-nowrap">
-                    Admin
+                  <p className="text-xs text-gray-500 whitespace-nowrap capitalize">
+                    {role || "Admin"}
                   </p>
                 </div>
               )}

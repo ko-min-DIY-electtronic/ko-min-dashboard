@@ -17,10 +17,19 @@ export default function UserManagement() {
     setLoading(true);
     try {
       const response = await getAllUsers();
-      if (response.success) {
+      if (response?.success) {
         setUsers(response.data.user || []);
       }
     } catch (error) {
+      const status = error?.response?.status;
+      if (status === 401) {
+        navigate("/login", { replace: true });
+        return;
+      }
+      if (status === 403) {
+        navigate("/unauthorized", { replace: true });
+        return;
+      }
       console.error("Error fetching users:", error);
     } finally {
       setLoading(false);

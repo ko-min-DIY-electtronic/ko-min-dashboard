@@ -18,10 +18,12 @@ import {
 } from "react-icons/md";
 import Loading from "../utli/Loading";
 import avatar from "../../assets/Oval.png";
+import { getCurrentAdmin } from "../../utils/authSession";
 
 export default function OrderDetails() {
   const navigate = useNavigate();
   const { id } = useParams();
+  const role = getCurrentAdmin()?.role || "";
   const [product, setProduct] = useState(null);
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -79,7 +81,7 @@ export default function OrderDetails() {
     };
     const res = await chgOrderStatus({ orderId, data });
     // console.log(res);
-    if (res.success) {
+    if (res?.success) {
       getOrder();
     }
   };
@@ -153,15 +155,24 @@ export default function OrderDetails() {
               </button>
             )}
 
-            {order.status === "pending" && (
-              <button
-                className="flex items-center gap-2 border border-primary px-5 py-3 rounded-3xl text-white bg-primary hover:bg-primary/90 transition-all duration-300 text-[15px] font-medium shadow-sm hover:shadow-md"
-                onClick={() => chgStatus("confirmed")}
-              >
-                <MdCheck size={20} />
-                Confirm Order
-              </button>
-            )}
+            {order.status === "pending" &&
+              (order.paymentMethod !== "k-pay" || role === "superAdmin") && (
+                <button
+                  className="flex items-center gap-2 border border-primary px-5 py-3 rounded-3xl text-white bg-primary hover:bg-primary/90 transition-all duration-300 text-[15px] font-medium shadow-sm hover:shadow-md"
+                  onClick={() => chgStatus("confirmed")}
+                >
+                  <MdCheck size={20} />
+                  Confirm Order
+                </button>
+              )}
+
+            {order.status === "pending" &&
+              order.paymentMethod === "k-pay" &&
+              role !== "superAdmin" && (
+                <span className="px-3 py-2 text-xs font-medium text-amber-800 bg-amber-100 rounded-full">
+                  Manual K-Pay confirmation requires SuperAdmin
+                </span>
+              )}
 
             {order.status === "confirmed" && (
               <button

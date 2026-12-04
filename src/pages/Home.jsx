@@ -19,6 +19,7 @@ import CreateBanner from "../components/banner/CreateBanner";
 import Chat from "./Chat";
 import ChatDetailPage from "./ChatDetail";
 import Settings from "./Settings";
+import UnauthorizedPage from "../components/utli/401Page";
 function Home() {
   return (
     <>
@@ -45,6 +46,7 @@ function Home() {
             <Route path="/chat/:id" element={<ChatDetailPage />} />
             <Route path="/chat/user/:userId" element={<ChatDetailPage />} />
             <Route path="/settings" element={<Settings />} />
+            <Route path="/unauthorized" element={<UnauthorizedPage />} />
           </Routes>
         </div>
       </div>

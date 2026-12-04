@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import getSalesReport from "../api/reportApi/getSalesReport";
 import getProductReport from "../api/reportApi/getProductReport";
 import Loading from "../components/utli/Loading";
@@ -15,6 +16,7 @@ const getToday = () => {
 };
 
 export default function SalesReport() {
+  const navigate = useNavigate();
   const [salesReport, setSalesReport] = useState(null);
   const [productReport, setProductReport] = useState(null);
   const [activeReportTab, setActiveReportTab] = useState("overview"); // 'overview' or 'products'
@@ -31,6 +33,19 @@ export default function SalesReport() {
     const month = String(date.getMonth() + 1).padStart(2, "0");
     const day = String(date.getDate()).padStart(2, "0");
     return `${year}-${month}-${day}`;
+  };
+
+  const handleReportAuthError = (error) => {
+    const errStatus = error?.response?.status;
+    if (errStatus === 401) {
+      navigate("/login", { replace: true });
+      return true;
+    }
+    if (errStatus === 403) {
+      navigate("/unauthorized", { replace: true });
+      return true;
+    }
+    return false;
   };
 
   const fetchSalesReport = async (isRefresh = false) => {
@@ -51,6 +66,7 @@ export default function SalesReport() {
       );
       setSalesReport(response);
     } catch (error) {
+      if (handleReportAuthError(error)) return;
       console.error("Error fetching sales report:", error);
     } finally {
       setLoading(false);
@@ -74,6 +90,7 @@ export default function SalesReport() {
       const response = await getProductReport(startDateStr, endDateStr);
       setProductReport(response);
     } catch (error) {
+      if (handleReportAuthError(error)) return;
       console.error("Error fetching product report:", error);
     } finally {
       setLoading(false);

@@ -13,10 +13,15 @@ const chgOrderStatus = async ({ orderId, data }) => {
     });
     return response.data;
   } catch (error) {
-    toast.error(`Failed to add product: ${error.response.data.message}`, {
-      id: toastId,
-      autoClose: 500, // Auto-close the toast after 5 seconds
-    });
+    toast.error(
+      `Failed to update order status: ${
+        error.response?.data?.message || "Unknown error"
+      }`,
+      {
+        id: toastId,
+        autoClose: 500, // Auto-close the toast after 5 seconds
+      }
+    );
   }
 };
 

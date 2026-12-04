@@ -6,7 +6,7 @@ const getProductReport = async (startDate, endDate) => {
     return response.data;
   } catch (error) {
     console.error("Error fetching product report:", error);
-    return error.response.data;
+    throw error;
   }
 };
 
