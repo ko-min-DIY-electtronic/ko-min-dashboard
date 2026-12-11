@@ -1,7 +1,14 @@
 import axios from "../../axios";
 import { toast } from "sonner";
 
-const getSalesReport = async (startDate, endDate, paymentMethod = "", status = "confirmed") => {
+const getSalesReport = async (
+  startDate,
+  endDate,
+  paymentMethod = "",
+  status = "confirmed",
+  page,
+  limit
+) => {
   const toastId = toast.loading("Loading sales report...");
   try {
     let url = `report/sales?status=${status}`;
@@ -14,6 +21,12 @@ const getSalesReport = async (startDate, endDate, paymentMethod = "", status = "
     }
     if (paymentMethod) {
       params.append("paymentMethod", paymentMethod);
+    }
+    if (page !== undefined && page !== null) {
+      params.append("page", page);
+    }
+    if (limit !== undefined && limit !== null) {
+      params.append("limit", limit);
     }
     if (params.toString()) {
       url += `&${params.toString()}`;

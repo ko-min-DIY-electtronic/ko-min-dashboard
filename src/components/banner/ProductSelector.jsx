@@ -5,26 +5,31 @@ import getAllProducts from "../../api/inventoryApi/getAllProductsForSelect";
 const ProductSelector = ({ selectedProducts, onProductSelect, error }) => {
   const [searchQuery, setSearchQuery] = useState("");
   const [allProducts, setAllProducts] = useState([]);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const fetchAllProducts = async () => {
+  const fetchAllProducts = async (targetPage = 1, append = false) => {
     setLoading(true);
     try {
-      const response = await getAllProducts();
-      if (response.success) {
-        setAllProducts(response.data || []);
+      const response = await getAllProducts({ page: targetPage, limit: 20 });
+      if (response?.success) {
+        const incoming = response.data || [];
+        setAllProducts((prev) => (append ? [...prev, ...incoming] : incoming));
+        setHasMore(Boolean(response.pagination?.hasNextPage));
+        setPage(targetPage);
       }
     } catch (error) {
       console.error("Error fetching products:", error);
-      setAllProducts([]);
+      if (!append) setAllProducts([]);
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchAllProducts();
+    fetchAllProducts(1, false);
   }, []);
 
   // Filter products based on search query
@@ -185,6 +190,17 @@ const ProductSelector = ({ selectedProducts, onProductSelect, error }) => {
               <p className="text-sm">No products found</p>
               <p className="text-xs">Try a different search term</p>
             </div>
+          )}
+          {hasMore && (
+            <button
+              type="button"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => fetchAllProducts(page + 1, true)}
+              disabled={loading}
+              className="w-full py-2 text-xs font-medium text-primary hover:bg-gray-50 border-t border-gray-200 disabled:opacity-50"
+            >
+              {loading ? "Loading..." : "Load more products"}
+            </button>
           )}
         </div>
       )}

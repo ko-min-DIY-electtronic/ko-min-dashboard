@@ -7,6 +7,7 @@ import {
   MdOutlinePendingActions,
   MdAttachMoney,
 } from "react-icons/md";
+import Pagination from "../utli/Pagination";
 
 const StatCard = ({ title, value, icon: Icon, color = "bg-gray-100" }) => (
   <div className="bg-white border border-gray-200 rounded-lg p-6 hover:shadow-md transition-shadow">
@@ -27,9 +28,14 @@ export default function SalesOverview({
   formatCurrency,
   startDate,
   endDate,
+  ordersPage = 1,
+  ordersLimit = 10,
+  onOrdersPageChange,
+  onOrdersLimitChange,
 }) {
   const overview = salesReport?.data?.overview;
   const orders = salesReport?.data?.orders || [];
+  const pagination = salesReport?.pagination;
 
   return (
     <div className="mb-8">
@@ -229,6 +235,19 @@ export default function SalesOverview({
             </tbody>
           </table>
         </div>
+        {pagination && onOrdersPageChange && (
+          <div className="px-6 pb-6">
+            <Pagination
+              page={pagination.page || ordersPage}
+              limit={pagination.limit || ordersLimit}
+              totalCount={pagination.totalCount || 0}
+              totalPages={pagination.totalPages || 0}
+              onPageChange={onOrdersPageChange}
+              onLimitChange={onOrdersLimitChange}
+              itemLabel="Orders"
+            />
+          </div>
+        )}
       </div>
     </div>
   );

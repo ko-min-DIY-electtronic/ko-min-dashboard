@@ -11,6 +11,7 @@ import { DateRange } from "react-date-range";
 import { FaCalendarAlt } from "react-icons/fa";
 import "react-date-range/dist/styles.css"; // main style file
 import "react-date-range/dist/theme/default.css"; // theme css file
+import Pagination from "../utli/Pagination";
 // import DeleteConfirmationModal from "../accounts/DeleteModal";
 
 const OrderTable = ({
@@ -20,6 +21,11 @@ const OrderTable = ({
   refreshOrders,
   passTab,
   loading,
+  page = 1,
+  limit = 10,
+  pagination,
+  onPageChange,
+  onLimitChange,
 }) => {
   // const role = JSON.parse(localStorage.getItem("uedc-user"))?.role;
   const today = new Date();
@@ -217,7 +223,7 @@ const OrderTable = ({
                     }`}
                   >
                     <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-900">
-                      {index + 1}
+                      {(page - 1) * limit + index + 1}
                     </td>
                     <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-900">
                       {order?.userId?.userName}
@@ -251,71 +257,17 @@ const OrderTable = ({
         </table>
       </div>
 
-      {/* Pagination */}
-      {/* <div className="flex items-center justify-between mt-6">
-        <div className="flex items-center space-x-2">
-          <span className="text-sm text-gray-700">View</span>
-          <select
-            value={itemsPerPage}
-            onChange={(e) => setItemsPerPage(Number(e.target.value))}
-            className="border border-gray-300 rounded px-3 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-          >
-            <option value={10}>10</option>
-            <option value={25}>25</option>
-            <option value={50}>50</option>
-            <option value={100}>100</option>
-          </select>
-        </div>
-
-        <div className="flex items-center space-x-4">
-          <span className="text-sm text-gray-700">
-            {startIndex + 1} - {Math.min(endIndex, orders.length)} of{" "}
-            {orders.length} Orders
-          </span>
-
-          <div className="flex items-center space-x-2">
-            <button
-              onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-              disabled={currentPage === 1}
-              className="px-3 py-1 text-sm border border-gray-300 rounded hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              Previous
-            </button>
-
-            <div className="flex space-x-1">
-              {[...Array(Math.min(5, totalPages))].map((_, index) => {
-                const pageNum =
-                  currentPage <= 3 ? index + 1 : currentPage - 2 + index;
-                if (pageNum > totalPages) return null;
-
-                return (
-                  <button
-                    key={pageNum}
-                    onClick={() => setCurrentPage(pageNum)}
-                    className={`px-3 py-1 text-sm border rounded ${
-                      currentPage === pageNum
-                        ? "bg-blue-500 text-white border-blue-500"
-                        : "border-gray-300 hover:bg-gray-50"
-                    }`}
-                  >
-                    {pageNum}
-                  </button>
-                );
-              })}
-            </div>
-
-            <button
-              onClick={() =>
-                setCurrentPage(Math.min(totalPages, currentPage + 1))
-              }
-              disabled={currentPage === totalPages}
-              className="px-3 py-1 text-sm border border-gray-300 rounded hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              Next
-            </button>
-          </div>
-        </div>
-      </div> */}
+      {pagination && onPageChange && (
+        <Pagination
+          page={pagination.page || page}
+          limit={pagination.limit || limit}
+          totalCount={pagination.totalCount || 0}
+          totalPages={pagination.totalPages || 0}
+          onPageChange={onPageChange}
+          onLimitChange={onLimitChange}
+          itemLabel="Orders"
+        />
+      )}
 
       {deleteModal && (
         <div className="fixed inset-0 flex items-center justify-center z-50">

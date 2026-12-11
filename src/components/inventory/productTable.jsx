@@ -1,9 +1,9 @@
 import { EyeIcon } from "lucide-react";
 import { useState } from "react";
-import { MdArrowBackIosNew, MdArrowForwardIos } from "react-icons/md";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import Pagination from "../utli/Pagination";
 
-const ProductTable = ({ products, sentQuantityModal, loading }) => {
+const ProductTable = ({ products, sentQuantityModal, loading, pagination }) => {
   // console.log("products", products);
   // const role = JSON.parse(localStorage.getItem("uedc-user"))?.role;
   const navigate = useNavigate();
@@ -44,10 +44,7 @@ const ProductTable = ({ products, sentQuantityModal, loading }) => {
   const visibleTabs = tabs.slice(0, 6);
   const dropdownTabs = tabs.slice(6);
 
-  const totalPages = Math.ceil(products.length / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const endIndex = startIndex + itemsPerPage;
-  const currentProducts = products.slice(startIndex, endIndex);
+  const currentProducts = products;
 
   return (
     <div className="w-full mx-auto pt-6">
@@ -213,75 +210,15 @@ const ProductTable = ({ products, sentQuantityModal, loading }) => {
       </div>
 
       {/* Pagination */}
-      <div className="flex items-center justify-between mt-6">
-        <div className="flex items-center space-x-2">
-          <span className="hidden lg:block text-sm text-gray-700">View</span>
-          <select
-            value={itemsPerPage}
-            onChange={(e) => setItemsPerPage(Number(e.target.value))}
-            className="border border-gray-300 rounded px-1 lg:px-3 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-          >
-            <option value={10}>10</option>
-            <option value={25}>25</option>
-            <option value={50}>50</option>
-            <option value={100}>100</option>
-          </select>
-        </div>
-
-        <div className="flex items-center space-x-4">
-          <span className="hidden lg:block text-sm text-gray-700">
-            {startIndex + 1} - {Math.min(endIndex, products.length)} of{" "}
-            {products.length} Orders
-          </span>
-
-          <div className="flex items-center space-x-2">
-            <button
-              onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-              disabled={currentPage === 1}
-              className="px-3 py-1 text-sm border border-gray-300 rounded hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <span className="hidden lg:block">Previous</span>
-              <span className="lg:hidden">
-                <MdArrowBackIosNew className="w-4 h-5" />
-              </span>
-            </button>
-
-            <div className="flex space-x-1">
-              {[...Array(Math.min(5, totalPages))].map((_, index) => {
-                const pageNum =
-                  currentPage <= 3 ? index + 1 : currentPage - 2 + index;
-                if (pageNum > totalPages) return null;
-
-                return (
-                  <button
-                    key={pageNum}
-                    onClick={() => setCurrentPage(pageNum)}
-                    className={`px-3 py-1 text-sm border rounded ${currentPage === pageNum
-                      ? "bg-blue-500 text-white border-blue-500"
-                      : "border-gray-300 hover:bg-gray-50"
-                      }`}
-                  >
-                    {pageNum}
-                  </button>
-                );
-              })}
-            </div>
-
-            <button
-              onClick={() =>
-                setCurrentPage(Math.min(totalPages, currentPage + 1))
-              }
-              disabled={currentPage === totalPages}
-              className="px-3 py-1 text-sm border border-gray-300 rounded hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <span className="hidden lg:block">Next</span>
-              <span className="lg:hidden">
-                <MdArrowForwardIos />
-              </span>
-            </button>
-          </div>
-        </div>
-      </div>
+      <Pagination
+        page={pagination?.page || currentPage}
+        limit={pagination?.limit || itemsPerPage}
+        totalCount={pagination?.totalCount ?? products.length}
+        totalPages={pagination?.totalPages || 0}
+        onPageChange={(newPage) => setCurrentPage(newPage)}
+        onLimitChange={(newLimit) => setItemsPerPage(newLimit)}
+        itemLabel="Products"
+      />
     </div>
   );
 };

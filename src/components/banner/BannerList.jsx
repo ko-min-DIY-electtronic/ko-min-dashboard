@@ -1,18 +1,25 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { MdArrowBackIosNew, MdArrowForwardIos } from "react-icons/md";
 import BannerCard from "./BannerCard";
+import Pagination from "../utli/Pagination";
 
-const BannerList = ({ banners, loading, onBannerUpdate }) => {
+const BannerList = ({
+  banners,
+  loading,
+  onBannerUpdate,
+  pagination,
+  page = 1,
+  limit = 12,
+  onPageChange,
+  onLimitChange,
+}) => {
   const navigate = useNavigate();
-  const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(12);
   const [viewMode, setViewMode] = useState("grid"); // "grid" or "list"
 
-  const totalPages = Math.ceil(banners.length / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const endIndex = startIndex + itemsPerPage;
-  const currentBanners = banners.slice(startIndex, endIndex);
+  const startIndex = (page - 1) * limit;
+  const totalCount = pagination?.totalCount ?? banners.length;
+  const totalPages = pagination?.total ?? Math.ceil(totalCount / limit);
+  const currentBanners = banners;
 
   if (loading) {
     return (
@@ -64,7 +71,7 @@ const BannerList = ({ banners, loading, onBannerUpdate }) => {
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center space-x-4">
           <span className="text-sm text-gray-600">
-            {banners.length} banner{banners.length !== 1 ? "s" : ""} found
+            {totalCount} banner{totalCount !== 1 ? "s" : ""} found
           </span>
         </div>
       </div>
@@ -88,76 +95,17 @@ const BannerList = ({ banners, loading, onBannerUpdate }) => {
       </div>
 
       {/* Pagination */}
-      {totalPages > 1 && (
-        <div className="flex items-center justify-between mt-8">
-          <div className="flex items-center space-x-2">
-            <span className="text-sm text-gray-700">View</span>
-            <select
-              value={itemsPerPage}
-              onChange={(e) => setItemsPerPage(Number(e.target.value))}
-              className="border border-gray-300 rounded px-1 lg:px-3 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              <option value={12}>12</option>
-              <option value={24}>24</option>
-              <option value={48}>48</option>
-            </select>
-          </div>
-
-          <div className="flex items-center space-x-4">
-            <span className="hidden lg:block text-sm text-gray-700">
-              {startIndex + 1} - {Math.min(endIndex, banners.length)} of{" "}
-              {banners.length} Banners
-            </span>
-
-            <div className="flex items-center space-x-2">
-              <button
-                onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-                disabled={currentPage === 1}
-                className="px-3 py-1 text-sm border border-gray-300 rounded hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                <span className="hidden lg:block">Previous</span>
-                <span className="lg:hidden">
-                  <MdArrowBackIosNew className="w-4 h-5" />
-                </span>
-              </button>
-
-              <div className="flex space-x-1">
-                {[...Array(Math.min(5, totalPages))].map((_, index) => {
-                  const pageNum =
-                    currentPage <= 3 ? index + 1 : currentPage - 2 + index;
-                  if (pageNum > totalPages) return null;
-
-                  return (
-                    <button
-                      key={pageNum}
-                      onClick={() => setCurrentPage(pageNum)}
-                      className={`px-3 py-1 text-sm border rounded ${
-                        currentPage === pageNum
-                          ? "bg-blue-500 text-white border-blue-500"
-                          : "border-gray-300 hover:bg-gray-50"
-                      }`}
-                    >
-                      {pageNum}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <button
-                onClick={() =>
-                  setCurrentPage(Math.min(totalPages, currentPage + 1))
-                }
-                disabled={currentPage === totalPages}
-                className="px-3 py-1 text-sm border border-gray-300 rounded hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                <span className="hidden lg:block">Next</span>
-                <span className="lg:hidden">
-                  <MdArrowForwardIos />
-                </span>
-              </button>
-            </div>
-          </div>
-        </div>
+      {onPageChange && (
+        <Pagination
+          page={pagination?.current || page}
+          limit={limit}
+          totalCount={totalCount}
+          totalPages={totalPages}
+          onPageChange={onPageChange}
+          onLimitChange={onLimitChange}
+          limitOptions={[12, 24, 48]}
+          itemLabel="Banners"
+        />
       )}
     </div>
   );

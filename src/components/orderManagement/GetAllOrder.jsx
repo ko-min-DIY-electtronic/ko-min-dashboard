@@ -28,12 +28,15 @@ function GetAllOrder() {
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [activeTab, setActiveTab] = useState("");
   const [activePage, setActivePage] = useState(1);
+  const [limit, setLimit] = useState(10);
+  const [pagination, setPagination] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
 
   const handleDateRangeChange = (start, end) => {
     setStartDate(start);
     setEndDate(end);
+    setActivePage(1);
   };
 
   const formatDateForAPI = (date) => {
@@ -55,10 +58,18 @@ function GetAllOrder() {
       const startDateStr = formatDateForAPI(startDate);
       const endDateStr = formatDateForAPI(endDate);
 
-      const response = await getAllOrders(startDateStr, endDateStr, activeTab, paymentMethod);
-      if (response.success) {
-        setOrders(response.data.orders);
-      } else if (response.success === false) {
+      const response = await getAllOrders(
+        startDateStr,
+        endDateStr,
+        activeTab,
+        paymentMethod,
+        activePage,
+        limit
+      );
+      if (response?.success) {
+        setOrders(response.data.orders || []);
+        setPagination(response.pagination || null);
+      } else if (response?.success === false) {
         navigate("/unauthorized");
       }
     } catch (error) {
@@ -105,7 +116,7 @@ function GetAllOrder() {
 
   useEffect(() => {
     getOrders();
-  }, [activeTab, startDate, endDate, paymentMethod]);
+  }, [activeTab, startDate, endDate, paymentMethod, activePage, limit]);
 
   // useEffect(() => {
   //   // Connection established
@@ -163,7 +174,10 @@ function GetAllOrder() {
           <div className="w-full lg:w-auto grid grid-cols-2 gap-3">
             <select
               value={activeTab}
-              onChange={(e) => setActiveTab(e.target.value)}
+              onChange={(e) => {
+                setActiveTab(e.target.value);
+                setActivePage(1);
+              }}
               className="w-full lg:w-36 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary h-10 bg-white capitalize"
             >
               <option value="">All Status</option>
@@ -176,7 +190,10 @@ function GetAllOrder() {
 
             <select
               value={paymentMethod}
-              onChange={(e) => setPaymentMethod(e.target.value)}
+              onChange={(e) => {
+                setPaymentMethod(e.target.value);
+                setActivePage(1);
+              }}
               className="w-full lg:w-40 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary h-10 bg-white"
             >
               <option value="">All Payments</option>
@@ -219,6 +236,14 @@ function GetAllOrder() {
             passTab={passTab}
             loading={loading}
             passPage={passPage}
+            page={activePage}
+            limit={limit}
+            pagination={pagination}
+            onPageChange={(newPage) => setActivePage(newPage)}
+            onLimitChange={(newLimit) => {
+              setLimit(newLimit);
+              setActivePage(1);
+            }}
             refreshOrders={() => {
               getOrders();
               setSelectedOrder(null);

@@ -8,17 +8,21 @@ function Banner() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [banners, setBanners] = useState([]);
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(12);
+  const [pagination, setPagination] = useState(null);
   const [error, setError] = useState(null);
 
   const fetchBanners = async () => {
     setLoading(true);
     setError(null);
     try {
-      const response = await getAllBanners();
+      const response = await getAllBanners({ page, limit });
       // console.log("Banner response:", response);
 
-      if (response.status === "success") {
-        setBanners(response.data);
+      if (response?.status === "success") {
+        setBanners(response.data || []);
+        setPagination(response.pagination || null);
       } else {
         setError("Failed to fetch banners");
       }
@@ -32,7 +36,7 @@ function Banner() {
 
   useEffect(() => {
     fetchBanners();
-  }, []);
+  }, [page, limit]);
 
   if (loading) {
     return <Loading />;
@@ -104,6 +108,14 @@ function Banner() {
       <BannerList
         banners={banners}
         loading={loading}
+        pagination={pagination}
+        page={page}
+        limit={limit}
+        onPageChange={(newPage) => setPage(newPage)}
+        onLimitChange={(newLimit) => {
+          setLimit(newLimit);
+          setPage(1);
+        }}
         onBannerUpdate={fetchBanners}
       />
     </div>

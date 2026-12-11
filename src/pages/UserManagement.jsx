@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import getAllUsers from "../api/userApi/getAllUsers";
 import Loading from "../components/utli/Loading";
-import { MdArrowBackIosNew, MdArrowForwardIos } from "react-icons/md";
+import Pagination from "../components/utli/Pagination";
 import { Eye, UserCheck } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
@@ -11,14 +11,19 @@ export default function UserManagement() {
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
+  const [pagination, setPagination] = useState(null);
   const [selectedTab, setSelectedTab] = useState("All Users");
 
   const fetchUsers = async () => {
     setLoading(true);
     try {
-      const response = await getAllUsers();
+      const response = await getAllUsers({
+        page: currentPage,
+        limit: itemsPerPage,
+      });
       if (response?.success) {
         setUsers(response.data.user || []);
+        setPagination(response.pagination || null);
       }
     } catch (error) {
       const status = error?.response?.status;
@@ -38,7 +43,7 @@ export default function UserManagement() {
 
   useEffect(() => {
     fetchUsers();
-  }, []);
+  }, [currentPage, itemsPerPage]);
 
   const tabs = [
     "All Users",
@@ -60,10 +65,8 @@ export default function UserManagement() {
     }
   });
 
-  const totalPages = Math.ceil(filteredUsers.length / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
-  const endIndex = startIndex + itemsPerPage;
-  const currentUsers = filteredUsers.slice(startIndex, endIndex);
+  const currentUsers = filteredUsers;
 
   const formatDate = (dateString) => {
     if (!dateString) return "Never";
@@ -257,78 +260,18 @@ export default function UserManagement() {
         </div>
 
         {/* Pagination */}
-        <div className="flex items-center justify-between mt-6">
-          <div className="flex items-center space-x-2">
-            <span className="hidden lg:block text-sm text-gray-700">View</span>
-            <select
-              value={itemsPerPage}
-              onChange={(e) => {
-                setItemsPerPage(Number(e.target.value));
-                setCurrentPage(1);
-              }}
-              className="border border-gray-300 rounded px-1 lg:px-3 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              <option value={10}>10</option>
-              <option value={25}>25</option>
-              <option value={50}>50</option>
-              <option value={100}>100</option>
-            </select>
-          </div>
-
-          <div className="flex items-center space-x-4">
-            <span className="hidden lg:block text-sm text-gray-700">
-              {startIndex + 1} - {Math.min(endIndex, filteredUsers.length)} of{" "}
-              {filteredUsers.length} Users
-            </span>
-
-            <div className="flex items-center space-x-2">
-              <button
-                onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-                disabled={currentPage === 1}
-                className="px-3 py-1 text-sm border border-gray-300 rounded hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                <span className="hidden lg:block">Previous</span>
-                <span className="lg:hidden">
-                  <MdArrowBackIosNew className="w-4 h-5" />
-                </span>
-              </button>
-
-              <div className="flex space-x-1">
-                {[...Array(Math.min(5, totalPages))].map((_, index) => {
-                  const pageNum =
-                    currentPage <= 3 ? index + 1 : currentPage - 2 + index;
-                  if (pageNum > totalPages) return null;
-
-                  return (
-                    <button
-                      key={pageNum}
-                      onClick={() => setCurrentPage(pageNum)}
-                      className={`px-3 py-1 text-sm border rounded ${currentPage === pageNum
-                        ? "bg-blue-500 text-white border-blue-500"
-                        : "border-gray-300 hover:bg-gray-50"
-                        }`}
-                    >
-                      {pageNum}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <button
-                onClick={() =>
-                  setCurrentPage(Math.min(totalPages, currentPage + 1))
-                }
-                disabled={currentPage === totalPages}
-                className="px-3 py-1 text-sm border border-gray-300 rounded hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                <span className="hidden lg:block">Next</span>
-                <span className="lg:hidden">
-                  <MdArrowForwardIos className="w-4 h-5" />
-                </span>
-              </button>
-            </div>
-          </div>
-        </div>
+        <Pagination
+          page={pagination?.page || currentPage}
+          limit={pagination?.limit || itemsPerPage}
+          totalCount={pagination?.totalCount ?? filteredUsers.length}
+          totalPages={pagination?.totalPages || 0}
+          onPageChange={(newPage) => setCurrentPage(newPage)}
+          onLimitChange={(newLimit) => {
+            setItemsPerPage(newLimit);
+            setCurrentPage(1);
+          }}
+          itemLabel="Users"
+        />
       </div>
     </div>
   );

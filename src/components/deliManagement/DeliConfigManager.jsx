@@ -7,10 +7,14 @@ import updateDeliZone from "../../api/deliveryApi/updateDeliZone";
 import deleteDeliZone from "../../api/deliveryApi/deleteDeliZone";
 import ConfirmModal from "../ui/ConfirmModal";
 import Modal from "../ui/Modal";
+import Pagination from "../utli/Pagination";
 
 export const DeliveryConfigManager = () => {
   const [configs, setConfigs] = useState([]);
   const [expandedCity, setExpandedCity] = useState(null); // Track which city is expanded
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(25);
+  const [pagination, setPagination] = useState(null);
 
   const [showForm, setShowForm] = useState(false);
   const [editingConfig, setEditingConfig] = useState(null);
@@ -26,10 +30,11 @@ export const DeliveryConfigManager = () => {
 
   const getDeliverZone = async () => {
     try {
-      const response = await getAllDeliverZone();
+      const response = await getAllDeliverZone({ page, limit });
       // console.log(response);
-      if (response.status === "success") {
-        setConfigs(response.data);
+      if (response?.status === "success") {
+        setConfigs(response.data || []);
+        setPagination(response.pagination || null);
       }
     } catch (error) {
       console.log(error);
@@ -38,7 +43,7 @@ export const DeliveryConfigManager = () => {
 
   useEffect(() => {
     getDeliverZone();
-  }, []);
+  }, [page, limit]);
 
   const handleAddConfig = (newConfig) => {
     const configWithId = {
@@ -324,6 +329,22 @@ export const DeliveryConfigManager = () => {
               </button>
             )}
           </div>
+        )}
+
+        {/* Pagination */}
+        {pagination && (
+          <Pagination
+            page={pagination.page || page}
+            limit={pagination.limit || limit}
+            totalCount={pagination.totalCount || 0}
+            totalPages={pagination.totalPages || 0}
+            onPageChange={(newPage) => setPage(newPage)}
+            onLimitChange={(newLimit) => {
+              setLimit(newLimit);
+              setPage(1);
+            }}
+            itemLabel="Zones"
+          />
         )}
 
         {/* Confirmation Modal */}

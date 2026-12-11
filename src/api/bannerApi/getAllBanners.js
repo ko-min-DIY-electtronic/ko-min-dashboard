@@ -1,12 +1,16 @@
 import axios from "../../axios";
 
-const getAllBanners = async () => {
+const getAllBanners = async ({ page, limit } = {}) => {
   try {
-    const response = await axios.get("/banners");
+    const params = new URLSearchParams();
+    if (page !== undefined && page !== null) params.append("page", page);
+    if (limit !== undefined && limit !== null) params.append("limit", limit);
+    const query = params.toString();
+    const response = await axios.get(`/banners${query ? `?${query}` : ""}`);
     return response.data;
   } catch (error) {
     console.log(error);
-    return error.response.data;
+    return error.response?.data || { status: "error", message: error.message };
   }
 };
 

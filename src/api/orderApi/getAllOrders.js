@@ -1,6 +1,13 @@
 import axios from "../../axios";
 
-const getAllOrders = async (startDate, endDate, status, paymentMethod) => {
+const getAllOrders = async (
+  startDate,
+  endDate,
+  status,
+  paymentMethod,
+  page,
+  limit
+) => {
   try {
     let url = `order`;
     const params = new URLSearchParams();
@@ -8,6 +15,8 @@ const getAllOrders = async (startDate, endDate, status, paymentMethod) => {
     if (endDate) params.append("endDate", endDate);
     if (status) params.append("status", status);
     if (paymentMethod) params.append("paymentMethod", paymentMethod);
+    if (page !== undefined && page !== null) params.append("page", page);
+    if (limit !== undefined && limit !== null) params.append("limit", limit);
 
     const queryString = params.toString();
     if (queryString) {

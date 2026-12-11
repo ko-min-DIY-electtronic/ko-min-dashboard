@@ -26,6 +26,8 @@ export default function SalesReport() {
   const [endDate, setEndDate] = useState(getToday());
   const [paymentMethod, setPaymentMethod] = useState("");
   const [status, setStatus] = useState("confirmed");
+  const [ordersPage, setOrdersPage] = useState(1);
+  const [ordersLimit, setOrdersLimit] = useState(10);
 
   const formatDateForAPI = (date) => {
     if (!date) return null;
@@ -63,6 +65,8 @@ export default function SalesReport() {
         endDateStr,
         paymentMethod,
         status,
+        ordersPage,
+        ordersLimit,
       );
       setSalesReport(response);
     } catch (error) {
@@ -104,11 +108,20 @@ export default function SalesReport() {
     } else {
       fetchProductReport();
     }
-  }, [activeReportTab, startDate, endDate, paymentMethod]);
+  }, [
+    activeReportTab,
+    startDate,
+    endDate,
+    paymentMethod,
+    status,
+    ordersPage,
+    ordersLimit,
+  ]);
 
   const handleDateRangeChange = (start, end) => {
     setStartDate(start);
     setEndDate(end);
+    setOrdersPage(1);
   };
 
   const handleRefresh = () => {
@@ -170,7 +183,10 @@ export default function SalesReport() {
             {activeReportTab === "overview" && (
               <select
                 value={status}
-                onChange={(e) => setStatus(e.target.value)}
+                onChange={(e) => {
+                  setStatus(e.target.value);
+                  setOrdersPage(1);
+                }}
                 className="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-gray-900 w-full sm:w-auto sm:min-w-[160px]"
               >
                 <option value="confirmed">Confirmed</option>
@@ -183,7 +199,10 @@ export default function SalesReport() {
             {activeReportTab === "overview" && (
               <select
                 value={paymentMethod}
-                onChange={(e) => setPaymentMethod(e.target.value)}
+                onChange={(e) => {
+                  setPaymentMethod(e.target.value);
+                  setOrdersPage(1);
+                }}
                 className="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-gray-900 w-full sm:w-auto sm:min-w-[160px]"
               >
                 <option value="">All Payment Methods</option>
@@ -218,6 +237,13 @@ export default function SalesReport() {
             formatCurrency={formatCurrency}
             startDate={startDate}
             endDate={endDate}
+            ordersPage={ordersPage}
+            ordersLimit={ordersLimit}
+            onOrdersPageChange={(newPage) => setOrdersPage(newPage)}
+            onOrdersLimitChange={(newLimit) => {
+              setOrdersLimit(newLimit);
+              setOrdersPage(1);
+            }}
           />
         ) : (
           <ProductSalesReport

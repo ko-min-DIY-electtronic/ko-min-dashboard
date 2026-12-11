@@ -2,36 +2,44 @@ import { useEffect, useState } from "react";
 import ProductTable from "./productTable";
 import getAllProducts from "../../api/inventoryApi/GetAllProducts";
 import QuantityModal from "./QuantityModal";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { IoIosArrowForward } from "react-icons/io";
-import { useParams } from "react-router-dom";
 
 function GetAllProduct() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const page = parseInt(searchParams.get("page"), 10) || 1;
+  const limit = parseInt(searchParams.get("limit"), 10) || 10;
+
   // const role = JSON.parse(localStorage.getItem("uedc-user"))?.role;
   const [loading, setLoading] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [quantityModalOpen, setIsQuantityModalOpen] = useState(false);
   const [products, setProducts] = useState([]);
+  const [pagination, setPagination] = useState(null);
+
   const getProducts = async () => {
     setLoading(true);
-    const response = await getAllProducts(id);
+    const response = await getAllProducts(id, page, limit);
     // console.log("response", response);
-    if (response.success) {
-      const filterDelete = response.data.filter(
-        (product) => product.isDeleted === false,
+    if (response?.success) {
+      const filterDelete = (response.data || []).filter(
+        (product) => product.isDeleted === false
       );
       setProducts(filterDelete);
+      setPagination(response.pagination || null);
       setLoading(false);
-    } else if (response.success === false) {
+    } else {
+      setProducts([]);
+      setPagination(null);
       setLoading(false);
     }
   };
 
   useEffect(() => {
     getProducts();
-  }, []);
+  }, [id, page, limit]);
 
   const getQuantityModal = async (product) => {
     // console.log("product", product);
@@ -60,6 +68,7 @@ function GetAllProduct() {
       <ProductTable
         products={products}
         loading={loading}
+        pagination={pagination}
         sentQuantityModal={getQuantityModal}
         refresh={getProducts}
       />
