@@ -1,3 +1,4 @@
+import { CourierContext } from "./courierContext";
 import React from "react";
 import {
   Edit3,
@@ -10,6 +11,7 @@ import {
 } from "lucide-react";
 
 export const DeliveryConfigCard = ({ config, onEdit, onDelete }) => {
+  const courier = React.useContext(CourierContext);
   return (
     <div className="bg-white rounded-xl shadow-lg border border-gray-100 p-6 hover:shadow-xl transition-shadow">
       {/* Header */}
@@ -46,37 +48,39 @@ export const DeliveryConfigCard = ({ config, onEdit, onDelete }) => {
 
       {/* Details */}
       <div className="space-y-4">
-        {/* Delivery Fee */}
-        <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-          <div className="flex items-center gap-3">
-            <div className="p-1 bg-green-100 rounded">
-              <Truck className="w-4 h-4 text-green-600" />
+        {!courier && (<>
+          {/* Delivery Fee */}
+          <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+            <div className="flex items-center gap-3">
+              <div className="p-1 bg-green-100 rounded">
+                <Truck className="w-4 h-4 text-green-600" />
+              </div>
+              <span className="text-sm font-semibold text-gray-700">
+                Delivery Fee
+              </span>
             </div>
-            <span className="text-sm font-semibold text-gray-700">
-              Delivery Fee
+            <span className="text-lg font-bold text-green-600">
+              {config.deliveryFee} MMK
             </span>
           </div>
-          <span className="text-lg font-bold text-green-600">
-            {config.deliveryFee} MMK
-          </span>
-        </div>
 
-        {/* Additional Weight Charge */}
-        <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-          <div className="flex items-center gap-3">
-            <div className="p-1 bg-orange-100 rounded">
-              <Weight className="w-4 h-4 text-orange-600" />
+          {/* Additional Weight Charge */}
+          <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+            <div className="flex items-center gap-3">
+              <div className="p-1 bg-orange-100 rounded">
+                <Weight className="w-4 h-4 text-orange-600" />
+              </div>
+              <span className="text-sm font-semibold text-gray-700">
+                Weight Charge
+              </span>
             </div>
-            <span className="text-sm font-semibold text-gray-700">
-              Weight Charge
+            <span className="text-lg font-bold text-orange-600">
+              {config.additionalWeightCharge} MMK
             </span>
           </div>
-          <span className="text-lg font-bold text-orange-600">
-            {config.additionalWeightCharge} MMK
-          </span>
-        </div>
+        </>)}
 
-        {/* Reachable Status */}
+        {courier && <p>Delivery fee collected directly by courier</p>}
         <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
           <div className="flex items-center gap-3">
             <div

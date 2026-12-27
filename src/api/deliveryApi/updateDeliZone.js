@@ -16,11 +16,11 @@ const updateDeliZone = async (id, newData, originalData) => {
     changedData.township = newData.township;
   }
 
-  if (newData.deliveryFee !== originalData.deliveryFee) {
+  if (newData.deliveryFee !== undefined && newData.deliveryFee !== originalData.deliveryFee) {
     changedData.deliveryFee = newData.deliveryFee;
   }
 
-  if (newData.additionalWeightCharge !== originalData.additionalWeightCharge) {
+  if (newData.additionalWeightCharge !== undefined && newData.additionalWeightCharge !== originalData.additionalWeightCharge) {
     changedData.additionalWeightCharge = newData.additionalWeightCharge;
   }
 

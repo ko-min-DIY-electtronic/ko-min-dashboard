@@ -1,3 +1,5 @@
+import { CourierContext } from "./courierContext";
+import axios from "../../axios";
 import { useEffect, useState } from "react";
 import { DeliveryConfigForm } from "./DeliConfigForm";
 import { DeliveryConfigCard } from "./DeliConfigCard";
@@ -10,6 +12,20 @@ import Modal from "../ui/Modal";
 import Pagination from "../utli/Pagination";
 
 export const DeliveryConfigManager = () => {
+  const [policy, setPolicy] = useState(null);
+  const courier = policy === "pay_to_courier";
+  useEffect(() => {
+    const controller = new AbortController();
+    axios.get("checkout/policy", { signal: controller.signal }).then(({ data }) => {
+      const { mode, policyVersion } = data.data ?? {};
+      if (data.success && ((mode === "legacy" && policyVersion === 1) ||
+          (mode === "pay_to_courier" && policyVersion === 2))) setPolicy(mode);
+      else setPolicy("unavailable");
+    }).catch(() => {
+      if (!controller.signal.aborted) setPolicy("unavailable");
+    });
+    return () => controller.abort();
+  }, []);
   const [configs, setConfigs] = useState([]);
   const [expandedCity, setExpandedCity] = useState(null); // Track which city is expanded
   const [page, setPage] = useState(1);
@@ -159,7 +175,10 @@ export const DeliveryConfigManager = () => {
     setExpandedCity(expandedCity === city ? null : city);
   };
 
+  if (!policy) return <p>Checking checkout settings…</p>;
+  if (policy === "unavailable") return <p role="alert">Checkout settings unavailable. Reload to retry.</p>;
   return (
+    <CourierContext.Provider value={courier}>
     <div className="px-4">
       <div className="overflow-y-auto h-[calc(100vh-50px)]">
         {/* Header */}
@@ -360,5 +379,6 @@ export const DeliveryConfigManager = () => {
         />
       </div>
     </div>
+    </CourierContext.Provider>
   );
 };

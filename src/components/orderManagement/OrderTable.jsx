@@ -1,3 +1,4 @@
+import { isCourier } from "./courier";
 import { useEffect, useState } from "react";
 import { generatePDF } from "./PdfGenerator";
 import { Printer, Download, Eye, Trash2 } from "lucide-react";
@@ -236,6 +237,7 @@ const OrderTable = ({
                     </td>
                     <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-900">
                       <span>{order?.finalAmount?.toLocaleString()} MMK</span>
+                      {isCourier(order) && <small className="block">ပို့ခကို ပို့ဆောင်သူထံ တိုက်ရိုက်ပေးရန်</small>}
                     </td>
                     <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-900">
                       <span>{order?.status}</span>

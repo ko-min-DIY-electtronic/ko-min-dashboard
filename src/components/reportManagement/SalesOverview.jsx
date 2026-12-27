@@ -47,19 +47,19 @@ export default function SalesOverview({
       {/* Overview Stats */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         <StatCard
-          title="Total Sales"
+          title="Confirmed order value"
           value={`${formatCurrency(overview?.totalSales || 0)} MMK`}
           icon={MdTrendingUp}
           color="bg-green-100"
         />
         <StatCard
-          title="Products Cost"
-          value={`${formatCurrency(overview?.totalProductsCost || 0)} MMK`}
+          title="Merchandise (excluding delivery)"
+          value={`${formatCurrency(overview?.merchandiseSales ?? overview?.totalProductsCost ?? 0)} MMK`}
           icon={MdAttachMoney}
           color="bg-blue-100"
         />
         <StatCard
-          title="Delivery Cost"
+          title="Legacy delivery included in orders"
           value={`${formatCurrency(overview?.totalDeliveryCost || 0)} MMK`}
           icon={MdLocalShipping}
           color="bg-purple-100"

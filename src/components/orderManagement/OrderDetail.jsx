@@ -1,3 +1,4 @@
+import { isCourier, merchandiseBalance } from "./courier";
 // import { Download, Printer } from "lucide-react";
 import { useEffect, useState } from "react";
 import getAOrder from "../../api/orderApi/getAOrder";
@@ -74,10 +75,17 @@ export default function OrderDetails() {
     // printWindow.close(); // Will be called by onload after printing
   };
 
+  const courier = isCourier(order);
+  const balance = courier ? merchandiseBalance(order) : null;
   const chgStatus = async (status) => {
+    const codCollected = courier && status === "success" && order.paymentMethod === "cash-on-delivery";
+    if (codCollected && (!balance || !window.confirm(
+      "Confirm receipt of " + balance.total.toLocaleString() + " MMK for merchandise only?"
+    ))) return;
     const orderId = id;
     const data = {
       status,
+      ...(codCollected && { codCollected }),
     };
     const res = await chgOrderStatus({ orderId, data });
     // console.log(res);
@@ -156,7 +164,7 @@ export default function OrderDetails() {
             )}
 
             {order.status === "pending" &&
-              (order.paymentMethod !== "k-pay" || role === "superAdmin") && (
+              (order.paymentMethod !== "k-pay" || (!courier && role === "superAdmin")) && (
                 <button
                   className="flex items-center gap-2 border border-primary px-5 py-3 rounded-3xl text-white bg-primary hover:bg-primary/90 transition-all duration-300 text-[15px] font-medium shadow-sm hover:shadow-md"
                   onClick={() => chgStatus("confirmed")}
@@ -168,9 +176,9 @@ export default function OrderDetails() {
 
             {order.status === "pending" &&
               order.paymentMethod === "k-pay" &&
-              role !== "superAdmin" && (
+              (courier || role !== "superAdmin") && (
                 <span className="px-3 py-2 text-xs font-medium text-amber-800 bg-amber-100 rounded-full">
-                  Manual K-Pay confirmation requires SuperAdmin
+                  {courier ? "Awaiting KBZPay receipt" : "Manual K-Pay confirmation requires SuperAdmin"}
                 </span>
               )}
 
@@ -537,160 +545,173 @@ export default function OrderDetails() {
                 </div>
               ))}
 
-              <div className="border-t border-gray-200 pt-4 mb-6">
-                {/* Mobile Layout for Fees */}
-                <div className="sm:hidden space-y-4">
-                  {/* Subtotal */}
-                  <div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
-                    <div className="flex justify-between items-center">
-                      <span className="text-gray-900 text-sm font-medium">
-                        Subtotal
-                      </span>
-                      <span className="text-gray-900 text-sm font-semibold">
-                        {order?.subTotal.toLocaleString()} MMK
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Tax - show if > 0 */}
-                  {order?.tax > 0 && (
+              {!courier && (<>
+                <div className="border-t border-gray-200 pt-4 mb-6">
+                  {/* Mobile Layout for Fees */}
+                  <div className="sm:hidden space-y-4">
+                    {/* Subtotal */}
                     <div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
                       <div className="flex justify-between items-center">
                         <span className="text-gray-900 text-sm font-medium">
-                          Tax
+                          Subtotal
                         </span>
                         <span className="text-gray-900 text-sm font-semibold">
-                          {order?.tax.toLocaleString()} MMK
+                          {order?.subTotal.toLocaleString()} MMK
                         </span>
                       </div>
                     </div>
-                  )}
 
-                  {/* Discount - show if > 0 */}
-                  {order?.discount > 0 && (
-                    <div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
-                      <div className="flex justify-between items-center text-red-600">
-                        <span className="text-sm font-medium">Discount</span>
-                        <span className="text-sm font-semibold">
-                          -{order?.discount.toLocaleString()} MMK
-                        </span>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Delivery Fee */}
-                  <div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
-                    <div className="flex justify-between items-center">
-                      <span className="text-gray-900 text-sm font-medium">
-                        Delivery Fee
-                      </span>
-                      <span className="text-gray-900 text-sm font-semibold">
-                        {order?.delivery.calculatedDeliveryFee.toLocaleString()}{" "}
-                        MMK
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Only show Additional Kilo Fee if weight > 2kg */}
-                  {order?.delivery.totalWeight > 2 && (
-                    <div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
-                      <div className="space-y-2">
-                        <div className="text-gray-900 text-sm font-medium">
-                          Additional Weight Fee
-                        </div>
-                        <div className="text-xs text-gray-500">
-                          (1000 MMK Per Kilo for weight over 2kg)
-                        </div>
-                        <div className="flex justify-between items-center pt-2">
-                          <span className="text-gray-900 text-sm">
-                            {order?.delivery.totalWeight} kg
+                    {/* Tax - show if > 0 */}
+                    {order?.tax > 0 && (
+                      <div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
+                        <div className="flex justify-between items-center">
+                          <span className="text-gray-900 text-sm font-medium">
+                            Tax
                           </span>
                           <span className="text-gray-900 text-sm font-semibold">
-                            {order?.delivery.additionalWeightCharge.toLocaleString()}{" "}
-                            MMK
+                            {order?.tax.toLocaleString()} MMK
                           </span>
                         </div>
                       </div>
-                    </div>
-                  )}
-                </div>
+                    )}
 
-                {/* Desktop Layout for Fees */}
-                <div className="hidden sm:block space-y-4">
-                  {/* Subtotal */}
-                  <div className="grid grid-cols-5 gap-2 sm:gap-4">
-                    <div className="text-gray-900 text-sm font-medium col-span-4">
-                      Subtotal
+                    {/* Discount - show if > 0 */}
+                    {order?.discount > 0 && (
+                      <div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
+                        <div className="flex justify-between items-center text-red-600">
+                          <span className="text-sm font-medium">Discount</span>
+                          <span className="text-sm font-semibold">
+                            -{order?.discount.toLocaleString()} MMK
+                          </span>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Delivery Fee */}
+                    <div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
+                      <div className="flex justify-between items-center">
+                        <span className="text-gray-900 text-sm font-medium">
+                          Delivery Fee
+                        </span>
+                        <span className="text-gray-900 text-sm font-semibold">
+                          {order?.delivery?.calculatedDeliveryFee?.toLocaleString() ?? "—"}{" "}
+                          MMK
+                        </span>
+                      </div>
                     </div>
-                    <div className="text-gray-900 text-sm text-right">
-                      {order?.subTotal.toLocaleString()} MMK
-                    </div>
+
+                    {/* Only show Additional Kilo Fee if weight > 2kg */}
+                    {order?.delivery.totalWeight > 2 && (
+                      <div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
+                        <div className="space-y-2">
+                          <div className="text-gray-900 text-sm font-medium">
+                            Additional Weight Fee
+                          </div>
+                          <div className="text-xs text-gray-500">
+                            (1000 MMK Per Kilo for weight over 2kg)
+                          </div>
+                          <div className="flex justify-between items-center pt-2">
+                            <span className="text-gray-900 text-sm">
+                              {order?.delivery.totalWeight} kg
+                            </span>
+                            <span className="text-gray-900 text-sm font-semibold">
+                              {order?.delivery?.additionalWeightCharge?.toLocaleString() ?? "—"}{" "}
+                              MMK
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    )}
                   </div>
 
-                  {/* Tax */}
-                  {order?.tax > 0 && (
+                  {/* Desktop Layout for Fees */}
+                  <div className="hidden sm:block space-y-4">
+                    {/* Subtotal */}
                     <div className="grid grid-cols-5 gap-2 sm:gap-4">
                       <div className="text-gray-900 text-sm font-medium col-span-4">
-                        Tax
+                        Subtotal
                       </div>
                       <div className="text-gray-900 text-sm text-right">
-                        {order?.tax.toLocaleString()} MMK
+                        {order?.subTotal.toLocaleString()} MMK
                       </div>
                     </div>
-                  )}
 
-                  {/* Discount */}
-                  {order?.discount > 0 && (
-                    <div className="grid grid-cols-5 gap-2 sm:gap-4 text-red-600">
-                      <div className="text-sm font-medium col-span-4">
-                        Discount
-                      </div>
-                      <div className="text-sm text-right font-semibold">
-                        -{order?.discount.toLocaleString()} MMK
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Additional Weight Charge */}
-                  {order?.delivery?.totalWeight > 2 && (
-                    <div className="flex flex-col gap-4 border-b pb-5">
+                    {/* Tax */}
+                    {order?.tax > 0 && (
                       <div className="grid grid-cols-5 gap-2 sm:gap-4">
                         <div className="text-gray-900 text-sm font-medium col-span-4">
-                          Additional Weight Charge
+                          Tax
                         </div>
                         <div className="text-gray-900 text-sm text-right">
-                          {order?.delivery.additionalWeightCharge.toLocaleString()}{" "}
-                          MMK
+                          {order?.tax.toLocaleString()} MMK
                         </div>
                       </div>
+                    )}
 
-                      <div className="grid grid-cols-5 gap-2 sm:gap-4">
-                        <div className="text-gray-900 text-sm font-medium col-span-4">
-                          Delivery Fee
+                    {/* Discount */}
+                    {order?.discount > 0 && (
+                      <div className="grid grid-cols-5 gap-2 sm:gap-4 text-red-600">
+                        <div className="text-sm font-medium col-span-4">
+                          Discount
                         </div>
-                        <div className="text-gray-900 text-sm text-right">
-                          {order?.delivery.baseDeliveryFee.toLocaleString()} MMK
+                        <div className="text-sm text-right font-semibold">
+                          -{order?.discount.toLocaleString()} MMK
                         </div>
                       </div>
-                    </div>
-                  )}
+                    )}
 
-                  {/* Delivery Fee */}
-                  <div className="grid grid-cols-5 gap-2 sm:gap-4">
-                    <div className="text-gray-900 text-sm font-medium col-span-4">
-                      {order?.delivery?.totalWeight > 2
-                        ? "Total Delivery Fee"
-                        : "Delivery Fee"}
-                    </div>
-                    <div className="text-gray-900 text-sm text-right">
-                      {order?.delivery.calculatedDeliveryFee.toLocaleString()}{" "}
-                      MMK
+                    {/* Additional Weight Charge */}
+                    {order?.delivery?.totalWeight > 2 && (
+                      <div className="flex flex-col gap-4 border-b pb-5">
+                        <div className="grid grid-cols-5 gap-2 sm:gap-4">
+                          <div className="text-gray-900 text-sm font-medium col-span-4">
+                            Additional Weight Charge
+                          </div>
+                          <div className="text-gray-900 text-sm text-right">
+                            {order?.delivery?.additionalWeightCharge?.toLocaleString() ?? "—"}{" "}
+                            MMK
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-5 gap-2 sm:gap-4">
+                          <div className="text-gray-900 text-sm font-medium col-span-4">
+                            Delivery Fee
+                          </div>
+                          <div className="text-gray-900 text-sm text-right">
+                            {order?.delivery?.baseDeliveryFee?.toLocaleString() ?? "—"} MMK
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Delivery Fee */}
+                    <div className="grid grid-cols-5 gap-2 sm:gap-4">
+                      <div className="text-gray-900 text-sm font-medium col-span-4">
+                        {order?.delivery?.totalWeight > 2
+                          ? "Total Delivery Fee"
+                          : "Delivery Fee"}
+                      </div>
+                      <div className="text-gray-900 text-sm text-right">
+                        {order?.delivery?.calculatedDeliveryFee?.toLocaleString() ?? "—"}{" "}
+                        MMK
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
+              </>)}
 
               <div>
+                {courier && (
+                  <section className="p-4 mb-4 bg-amber-50">
+                    <p>ပို့ခကို ပို့ဆောင်သူထံ တိုက်ရိုက်ပေးရန်</p>
+                    {balance ? (
+                      <>
+                        <p>Merchandise paid to shop · {balance.paid.toLocaleString()} MMK</p>
+                        <p>Merchandise outstanding · {balance.due.toLocaleString()} MMK</p>
+                      </>
+                    ) : <p>Verify the payment record before collection.</p>}
+                  </section>
+                )}
                 {/* Total Section */}
                 <div className="border-t border-gray-200 pt-4 mb-6">
                   <div className="bg-blue-50 rounded-lg p-4 sm:p-6 border border-blue-200">
@@ -699,7 +720,7 @@ export default function OrderDetails() {
                         Total
                       </div>
                       <div className="text-gray-900 text-lg sm:text-xl font-bold">
-                        {(order?.finalAmount).toLocaleString()}
+                        {order?.finalAmount?.toLocaleString() ?? "—"}
                         MMK
                       </div>
                     </div>

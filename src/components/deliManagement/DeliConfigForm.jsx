@@ -1,3 +1,4 @@
+import { CourierContext } from "./courierContext";
 import React, { useState } from "react";
 import { createDeliveryConfig, createFormErrors } from "../../types/delivery";
 import { Plus, Save, X } from "lucide-react";
@@ -10,6 +11,7 @@ export const DeliveryConfigForm = ({
   isEditing,
   refetch,
 }) => {
+  const courier = React.useContext(CourierContext);
   // console.log(isEditing);
   const [formData, setFormData] = useState(() =>
     createDeliveryConfig(initialData),
@@ -25,7 +27,7 @@ export const DeliveryConfigForm = ({
       newErrors.city = "City is required";
     }
 
-    if (formData.deliveryFee < 0) {
+    if (!courier && formData.deliveryFee < 0) {
       newErrors.deliveryFee = "Delivery fee must be 0 or greater";
     }
 
@@ -42,8 +44,10 @@ export const DeliveryConfigForm = ({
     const data = {
       city: formData.city,
       township: formData.township,
-      deliveryFee: formData.deliveryFee,
-      additionalWeightCharge: formData.additionalWeightCharge,
+      ...(!courier && {
+        deliveryFee: formData.deliveryFee,
+        additionalWeightCharge: formData.additionalWeightCharge,
+      }),
       reachable: formData.reachable,
     };
 
@@ -130,71 +134,73 @@ export const DeliveryConfigForm = ({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {/* Delivery Fee */}
-          <div className="space-y-2">
-            <label
-              htmlFor="deliveryFee"
-              className="block text-sm font-semibold text-gray-700"
-            >
-              Delivery Fee *
-            </label>
-            <div className="relative flex items-center gap-2 border border-gray-300 rounded-lg ">
-              <input
-                type="number"
-                id="deliveryFee"
-                min="0"
-                step="0.01"
-                value={formData.deliveryFee}
-                onChange={(e) =>
-                  handleInputChange("deliveryFee", Number(e.target.value))
-                }
-                className={`w-full pl-8 pr-4 py-3 font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                  errors.deliveryFee
-                    ? "border-red-300 bg-red-50"
-                    : "border-gray-300 hover:border-gray-400"
-                }`}
-                placeholder="0.00"
-              />
-              <span className="left-3 top-3 text-gray-500 font-medium me-2">
-                MMK
-              </span>
+          {!courier && (<>
+            {/* Delivery Fee */}
+            <div className="space-y-2">
+              <label
+                htmlFor="deliveryFee"
+                className="block text-sm font-semibold text-gray-700"
+              >
+                Delivery Fee *
+              </label>
+              <div className="relative flex items-center gap-2 border border-gray-300 rounded-lg ">
+                <input
+                  type="number"
+                  id="deliveryFee"
+                  min="0"
+                  step="0.01"
+                  value={formData.deliveryFee}
+                  onChange={(e) =>
+                    handleInputChange("deliveryFee", Number(e.target.value))
+                  }
+                  className={`w-full pl-8 pr-4 py-3 font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                    errors.deliveryFee
+                      ? "border-red-300 bg-red-50"
+                      : "border-gray-300 hover:border-gray-400"
+                  }`}
+                  placeholder="0.00"
+                />
+                <span className="left-3 top-3 text-gray-500 font-medium me-2">
+                  MMK
+                </span>
+              </div>
+              {errors.deliveryFee && (
+                <p className="text-sm text-red-600 font-medium">
+                  {errors.deliveryFee}
+                </p>
+              )}
             </div>
-            {errors.deliveryFee && (
-              <p className="text-sm text-red-600 font-medium">
-                {errors.deliveryFee}
-              </p>
-            )}
-          </div>
 
-          {/* Additional Weight Charge */}
-          <div className="space-y-2">
-            <label
-              htmlFor="additionalWeightCharge"
-              className="block text-sm font-semibold text-gray-700"
-            >
-              Additional Weight Charge
-            </label>
-            <div className="relative flex items-center gap-2 border border-gray-300 rounded-lg ">
-              <input
-                type="number"
-                id="additionalWeightCharge"
-                min="0"
-                step="0.01"
-                value={formData.additionalWeightCharge}
-                onChange={(e) =>
-                  handleInputChange(
-                    "additionalWeightCharge",
-                    Number(e.target.value),
-                  )
-                }
-                className="w-full pl-8 pr-4 py-3 font-medium transition-colors hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                placeholder="0.00"
-              />
-              <span className="left-3 top-3 text-gray-500 font-medium me-2">
-                MMK
-              </span>
+            {/* Additional Weight Charge */}
+            <div className="space-y-2">
+              <label
+                htmlFor="additionalWeightCharge"
+                className="block text-sm font-semibold text-gray-700"
+              >
+                Additional Weight Charge
+              </label>
+              <div className="relative flex items-center gap-2 border border-gray-300 rounded-lg ">
+                <input
+                  type="number"
+                  id="additionalWeightCharge"
+                  min="0"
+                  step="0.01"
+                  value={formData.additionalWeightCharge}
+                  onChange={(e) =>
+                    handleInputChange(
+                      "additionalWeightCharge",
+                      Number(e.target.value),
+                    )
+                  }
+                  className="w-full pl-8 pr-4 py-3 font-medium transition-colors hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  placeholder="0.00"
+                />
+                <span className="left-3 top-3 text-gray-500 font-medium me-2">
+                  MMK
+                </span>
+              </div>
             </div>
-          </div>
+          </>)}
         </div>
 
         {/* Reachable Toggle */}
