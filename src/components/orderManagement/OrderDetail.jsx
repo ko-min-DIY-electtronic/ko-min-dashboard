@@ -3,7 +3,7 @@ import { isCourier, merchandiseBalance } from "./courier";
 import { useEffect, useState } from "react";
 import getAOrder from "../../api/orderApi/getAOrder";
 import { useParams, useNavigate } from "react-router-dom";
-import getReceiptImage from "../../api/receipt/getReceiptIamge";
+import { printReceipt } from "./receipt";
 import UpdateModel from "./UpdateModel";
 import chgOrderStatus from "../../api/orderApi/chgOrderStatus";
 import getConversationsByUserId from "../../api/chatApi/getConversationsByUserId";
@@ -29,7 +29,6 @@ export default function OrderDetails() {
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(false);
 
-  const [isGenerating, setIsGenerating] = useState(null);
   const [isOpen, setIsOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
 
@@ -46,34 +45,6 @@ export default function OrderDetails() {
     setLoading(false);
   };
   // console.log(order);
-
-  const handlePrintClick = (voucherImageUrl) => {
-    // console.log(voucherImageUrl);
-
-    // Create a new window
-    const printWindow = window.open("", "_blank");
-
-    if (!printWindow) {
-      // Popup blocked
-      console.warn("Popup blocked. Unable to open print window.");
-      // Optional: provide user feedback or fallback
-      return;
-    }
-
-    // Create the HTML content for the new window
-    const htmlContent = `
-    
-    <html> <head> <title>Print Voucher</title> <style> body { margin: 0; } img { max-width: 100%; height: auto; display: block; } </style> </head> <body> <img src="${voucherImageUrl}" onload="window.print(); window.close();" /> </body> </html> `;
-
-    setTimeout(() => {
-      printWindow.document.write(htmlContent);
-      printWindow.document.close();
-    }, 500);
-
-    // No need to call print() here; the onload handler will print automatically
-    // printWindow.print();
-    // printWindow.close(); // Will be called by onload after printing
-  };
 
   const courier = isCourier(order);
   const balance = courier ? merchandiseBalance(order) : null;
@@ -123,14 +94,6 @@ export default function OrderDetails() {
   useEffect(() => {
     getOrder();
   }, []);
-
-  const handlePrintPDF = async () => {
-    const res = await getReceiptImage(id);
-    // console.log(res);
-    if (res.code === 201) {
-      handlePrintClick(res.data.receiptImage.cdnUrl);
-    }
-  };
 
   if (loading || !order) {
     return <Loading />;
@@ -358,33 +321,10 @@ export default function OrderDetails() {
                 </span> */}
               </div>
 
-              {/* Print Button */}
-              {/* <button
-                className="bg-primary hover:bg-primary/80 text-white font-medium py-3 px-4 rounded-3xl flex items-center justify-center gap-2 transition-colors"
-                onClick={() => {
-                  handlePrintPDF();
-                }}
-              >
-                {isGenerating ? (
-                  <>
-                    <Download className="w-4 h-4" />
-                    <span className="myanmar-text">Waiting...</span>
-                  </>
-                ) : (
-                  <>
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      height="24px"
-                      viewBox="0 -960 960 960"
-                      width="24px"
-                      fill="#e3e3e3"
-                    >
-                      <path d="M80-160v-200q0-50 35-85t85-35h40v-320h480v320h40q50 0 85 35t35 85v200H80Zm240-320h320v-240H320v240ZM160-240h640v-120q0-17-11.5-28.5T760-400H200q-17 0-28.5 11.5T160-360v120Zm560-40q17 0 28.5-11.5T760-320q0-17-11.5-28.5T720-360q-17 0-28.5 11.5T680-320q0 17 11.5 28.5T720-280ZM160-400h640-640Z" />
-                    </svg>
-                    <span className="myanmar-text">Print Receipt</span>
-                  </>
-                )}
-              </button> */}
+              <button type="button" className="bg-primary text-white py-3 px-4 rounded-3xl"
+                onClick={() => printReceipt(order)}>
+                Print Receipt
+              </button>
             </div>
 
             <div className="w-full h-auto mx-auto font-sans relative">
