@@ -31,7 +31,7 @@ const Settings = () => {
     try {
       const response = await switchesApi.updateSwitch(switchId, newValue);
       if (response.status === "success") {
-        // Update local state
+        // Use the dashboard response only after a successful save.
         setSwitches((prevSwitches) =>
           prevSwitches.map((switch_) =>
             switch_._id === switchId
@@ -40,12 +40,11 @@ const Settings = () => {
           ),
         );
         toast.success("Setting updated successfully");
-      }
+      } else throw new Error("Setting not saved");
     } catch (error) {
       console.error("Error updating switch:", error);
       toast.error("Failed to update setting");
-      // Revert the change on error
-      fetchSwitches();
+      await fetchSwitches();
     }
   };
 

@@ -1,3 +1,4 @@
+import { buyer, paymentHold } from "./buyer";
 import { isCourier, merchandiseBalance } from "./courier";
 // import { Download, Printer } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -46,6 +47,8 @@ export default function OrderDetails() {
   };
   // console.log(order);
 
+  const customer = buyer(order);
+  const held = paymentHold(order);
   const courier = isCourier(order);
   const balance = courier ? merchandiseBalance(order) : null;
   const chgStatus = async (status) => {
@@ -145,7 +148,7 @@ export default function OrderDetails() {
                 </span>
               )}
 
-            {order.status === "confirmed" && (
+            {!held && order.status === "confirmed" && (
               <button
                 className="flex items-center gap-2 border border-primary px-5 py-3 rounded-3xl text-white bg-primary hover:bg-primary/90 transition-all duration-300 text-[15px] font-medium shadow-sm hover:shadow-md"
                 onClick={() => chgStatus("on-delivery")}
@@ -155,7 +158,7 @@ export default function OrderDetails() {
               </button>
             )}
 
-            {order.status === "on-delivery" && (
+            {!held && order.status === "on-delivery" && (
               <button
                 className="flex items-center gap-2 border border-primary px-5 py-3 rounded-3xl text-white bg-primary hover:bg-primary/90 transition-all duration-300 text-[15px] font-medium shadow-sm hover:shadow-md"
                 onClick={() => chgStatus("success")}
@@ -185,22 +188,29 @@ export default function OrderDetails() {
                       />
                       <div className="flex-1 sm:flex-none">
                         <p className="font-bold text-lg sm:text-[24px] break-words">
-                          {order?.userId?.userName}
+                          {customer.name}
                         </p>
                         <span className="font-bold flex items-center gap-2 text-sm sm:text-base">
-                          <MdOutlinePhone /> {order?.userId?.phoneNumber}
+                          <MdOutlinePhone /> {customer.phone}
                         </span>
                       </div>
                     </div>
 
                     <div className="flex flex-col sm:flex-row gap-4 sm:gap-6 w-full sm:w-auto">
                       <div>
+                        {customer.guest && <div className="text-sm text-amber-800">
+                          <p>ဖုန်းပိုင်ရှင် အတည်မပြုထားပါ</p>
+                          {order.needsReview && <p>မပို့မီ အော်ဒါကို ပြန်စစ်ပါ</p>}
+                          {order.paymentReview ? <p>KBZPay ငွေဝင်မှု ဆိုင်မှ ပြန်စစ်ရန်</p>
+                            : order.paymentMethod === "k-pay" && <p>{order.status === "cancelled"
+                              ? "KBZPay ပယ်ဖျက်ပြီး" : held ? "KBZPay အတည်ပြုချက် စောင့်နေသည်" : "KBZPay ငွေရပြီး"}</p>}
+                        </div>}
                         <p className="font-semibold text-[14px] sm:text-[16px] mb-2">
                           Customer Status
                         </p>
                         <div>
                           <span className="px-3 sm:px-4 py-2 text-[12px] rounded-full bg-primary text-white">
-                            Regular
+                            {customer.label}
                           </span>
                         </div>
                       </div>
@@ -683,13 +693,13 @@ export default function OrderDetails() {
       )}
 
       {/* Floating Chat Button */}
-      <button
+      {!customer.guest && <button
         className="fixed bottom-6 right-6 flex items-center gap-2 bg-green-500 hover:bg-green-600 text-white px-4 py-3 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 z-50"
         onClick={handleChat}
       >
         <MdChat size={20} />
         <span className="text-[15px] font-medium">Chat with Customer</span>
-      </button>
+      </button>}
     </div>
   );
 }

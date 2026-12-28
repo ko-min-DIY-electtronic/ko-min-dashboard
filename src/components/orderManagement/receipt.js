@@ -1,3 +1,4 @@
+import { buyer, paymentHold } from "./buyer.js";
 import { isCourier, merchandiseBalance } from "./courier.js";
 
 const escape = value => String(value ?? "—").replaceAll("&", "&amp;")
@@ -6,6 +7,7 @@ const money = value => Number.isFinite(value)
   ? value.toLocaleString("en-US", { maximumFractionDigits: 2 }) + " MMK" : "—";
 
 export function receiptHtml(order) {
+  const customer = buyer(order);
   const courier = isCourier(order);
   const balance = courier && merchandiseBalance(order);
   const delivery = order.delivery ?? {};
@@ -18,7 +20,7 @@ export function receiptHtml(order) {
   const body = items.map(([name, count, amount]) => '<tr><td>' + escape(name) + '</td><td>' +
     escape(count) + '</td><td>' + (consistent ? money(amount) : "—") + '</td></tr>').join("");
   const cancelled = ["cancelled", "failed"].includes(order.status);
-  const verified = order.paymentMethod === "k-pay" && order.kbz_trade_status === "PAY_SUCCESS" &&
+  const verified = !paymentHold(order) && order.paymentMethod === "k-pay" && order.kbz_trade_status === "PAY_SUCCESS" &&
     balance?.paid === order.finalAmount && order.finalAmount > 0;
   const note = cancelled ? "အော်ဒါ ပယ်ဖျက်ပြီး။ ငွေမကောက်ပါနှင့်။"
     : verified ? "KBZPay ဖြင့် ပစ္စည်းဖိုး ပေးပြီးပါပြီ။ ထပ်မကောက်ပါနှင့်။"
@@ -32,7 +34,7 @@ export function receiptHtml(order) {
     td:first-child,th:first-child{text-align:left;overflow-wrap:anywhere}td,th{text-align:right}
     tr{break-inside:avoid}tfoot{font-weight:bold}p{overflow-wrap:anywhere}</style>
     <h2>Komin-DIY Store</h2><p>Order #${escape(order._id)} · ${escape(order.status)} · ${escape(order.paymentMethod)}<br>
-    ${escape(order.userId?.userName)} · ${escape(order.userId?.phoneNumber)}<br>${escape(order.address)}
+    ${customer.guest ? "Guest · " : ""}${escape(customer.name)} · ${escape(customer.phone)}<br>${escape(order.address)}
     ${courier ? escape([delivery.township, delivery.city].filter(Boolean).join(", ")) : ""}</p>
     <table><thead><tr><th>ပစ္စည်း</th><th>အရေအတွက်</th><th>တန်ဖိုး</th></tr></thead>
     <tbody>${body}${row("ပစ္စည်းဖိုး", order.subTotal)}${charges}

@@ -1,3 +1,4 @@
+import { buyer } from "./buyer";
 import { isCourier } from "./courier";
 import { useEffect, useState } from "react";
 import { generatePDF } from "./PdfGenerator";
@@ -227,7 +228,11 @@ const OrderTable = ({
                       {(page - 1) * limit + index + 1}
                     </td>
                     <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-900">
-                      {order?.userId?.userName}
+                      {buyer(order).name}
+                      {buyer(order).guest && <small className="block text-gray-600">
+                        Guest · {buyer(order).preview}
+                        {(order.needsReview || order.paymentReview) && " · စစ်ဆေးရန်"}
+                      </small>}
                     </td>
                     <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-900">
                       {order?.address}

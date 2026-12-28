@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { buyer } from "./buyer";
 import getAllOrders from "../../api/orderApi/getAllOrders";
 import OrderTable from "./OrderTable";
 import OrderInfo from "./OrderInfo";
@@ -19,6 +20,7 @@ function GetAllOrder() {
   // Initialize dates to today
   const [startDate, setStartDate] = useState(new Date());
   const [endDate, setEndDate] = useState(new Date());
+  const [buyerType, setBuyerType] = useState("");
   const [paymentMethod, setPaymentMethod] = useState("");
   const navigate = useNavigate();
 
@@ -64,7 +66,8 @@ function GetAllOrder() {
         activeTab,
         paymentMethod,
         activePage,
-        limit
+        limit,
+        buyerType
       );
       if (response?.success) {
         setOrders(response.data.orders || []);
@@ -110,13 +113,13 @@ function GetAllOrder() {
   };
 
   const filteredOrders = orders.filter((order) => {
-    const customerName = order?.userId?.userName || "";
+    const customerName = buyer(order).name + " " + order._id;
     return customerName.toLowerCase().includes(searchTerm.toLowerCase());
   });
 
   useEffect(() => {
     getOrders();
-  }, [activeTab, startDate, endDate, paymentMethod, activePage, limit]);
+  }, [activeTab, startDate, endDate, paymentMethod, activePage, limit, buyerType]);
 
   // useEffect(() => {
   //   // Connection established
@@ -188,6 +191,14 @@ function GetAllOrder() {
               <option value="cancelled">Cancelled</option>
             </select>
 
+            <select aria-label="Buyer type" value={buyerType}
+              className="w-full lg:w-36 px-4 py-2 border border-gray-300 rounded-lg h-10 bg-white"
+              onChange={event => { setBuyerType(event.target.value); setActivePage(1); }}>
+              <option value="">All buyers</option>
+              <option value="guest">Guest</option>
+              <option value="registered">Registered</option>
+              <option value="pos">POS</option>
+            </select>
             <select
               value={paymentMethod}
               onChange={(e) => {
