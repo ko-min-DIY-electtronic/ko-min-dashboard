@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { switchesApi } from "../api/switchesApi/switchesApi";
+import { savePaymentSetting } from "../components/settings/savePaymentSetting";
 import PaymentToggle from "../components/settings/PaymentToggle";
 import kpay from "../assets/kpay.png";
 
@@ -28,24 +29,14 @@ const Settings = () => {
   };
 
   const handleToggleChange = async (switchId, newValue) => {
-    try {
-      const response = await switchesApi.updateSwitch(switchId, newValue);
-      if (response.status === "success") {
-        // Use the dashboard response only after a successful save.
-        setSwitches((prevSwitches) =>
-          prevSwitches.map((switch_) =>
-            switch_._id === switchId
-              ? { ...switch_, value: newValue }
-              : switch_,
-          ),
-        );
-        toast.success("Setting updated successfully");
-      } else throw new Error("Setting not saved");
-    } catch (error) {
-      console.error("Error updating switch:", error);
+    if (!await savePaymentSetting(switchesApi, switchId, newValue, fetchSwitches)) {
       toast.error("Failed to update setting");
-      await fetchSwitches();
+      return;
     }
+    setSwitches(previous => previous.map(item =>
+      item._id === switchId ? { ...item, value: newValue } : item
+    ));
+    toast.success("Setting updated successfully");
   };
 
   if (loading) {
